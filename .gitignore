@@ -1,5 +1,8 @@
 Adivinum*prototipo*/
 
+# Imágenes originales en alta resolución (las optimizadas están en img/)
+originales/
+
 Thumbs.db
 desktop.ini
 .DS_Store

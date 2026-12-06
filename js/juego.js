@@ -3,7 +3,7 @@
 
 // ===== Estado =====
 const estado = {
-  pantalla: 'inicio',   // 'inicio' | 'juego' | 'fin' | 'ranking'
+  pantalla: 'home',     // 'home' | 'niveles' | 'juego' | 'fin' | 'ranking'
   nivel: 0,
   tope: 0,
   max: 0,
@@ -17,7 +17,8 @@ const estado = {
 // ===== Atajos al DOM =====
 const $ = (id) => document.getElementById(id);
 const pantallas = {
-  inicio: $('pantalla-inicio'),
+  home: $('pantalla-home'),
+  niveles: $('pantalla-niveles'),
   juego: $('pantalla-juego'),
   fin: $('pantalla-fin'),
   ranking: $('pantalla-ranking')
@@ -43,8 +44,15 @@ function empezar(idNivel) {
   inputNum.focus();
 }
 
-function irInicio() {
-  estado.pantalla = 'inicio';
+function irHome() {
+  estado.pantalla = 'home';
+  estado.mono = 'base';
+  mostrarError('');
+  render();
+}
+
+function irNiveles() {
+  estado.pantalla = 'niveles';
   estado.mono = 'base';
   mostrarError('');
   render();
@@ -101,9 +109,15 @@ function render() {
   // Pantalla visible
   for (const nombre in pantallas) pantallas[nombre].hidden = nombre !== estado.pantalla;
 
+  // La home ocupa toda la ventana: se esconde el resto de la app (header, panel y mono)
+  const enHome = estado.pantalla === 'home';
+  document.querySelector('.app').hidden = enHome;
+
   // Navegación
-  $('nav-jugar').classList.toggle('activo', estado.pantalla !== 'ranking');
+  $('nav-jugar').classList.toggle('activo', ['niveles', 'juego', 'fin'].includes(estado.pantalla));
   $('nav-ranking').classList.toggle('activo', estado.pantalla === 'ranking');
+
+  if (enHome) return;
 
   if (estado.pantalla === 'juego') renderJuego();
   if (estado.pantalla === 'fin') renderFin();
@@ -117,16 +131,7 @@ function renderJuego() {
   $('juego-nivel').textContent = NIVELES[estado.nivel].nombre + ' · 1 a ' + estado.tope;
   $('juego-intento').textContent = 'Intento ' + Math.min(usados + 1, estado.max) + ' de ' + estado.max;
 
-  // Termómetro
-  const termometro = $('termometro');
-  termometro.innerHTML = '';
-  for (const t of TEMPERATURAS) {
-    const seg = document.createElement('div');
-    seg.className = 'segmento' + (estado.mono === t.id ? ' activo' : '');
-    seg.style.background = t.color;
-    seg.textContent = t.nombre;
-    termometro.appendChild(seg);
-  }
+  crearTermometro($('termometro'), estado.mono);
 
   // Historial
   $('bloque-historial').hidden = usados === 0;
@@ -139,6 +144,18 @@ function renderJuego() {
     const flecha = h.est === 'victoria' ? '✓' : (h.dir === 'sube' ? '↑' : '↓');
     chip.innerHTML = h.n + ' ' + flecha + ' <small>' + CHIP_NOMBRE[h.est] + '</small>';
     historial.appendChild(chip);
+  }
+}
+
+// Dibuja los segmentos del termómetro (se usa en el juego y en la home)
+function crearTermometro(contenedor, activo) {
+  contenedor.innerHTML = '';
+  for (const t of TEMPERATURAS) {
+    const seg = document.createElement('div');
+    seg.className = 'segmento' + (activo === t.id ? ' activo' : '');
+    seg.style.background = t.color;
+    seg.textContent = t.nombre;
+    contenedor.appendChild(seg);
   }
 }
 
@@ -187,7 +204,22 @@ function renderMono() {
   });
 }
 
-// ===== Inicio =====
+// ===== Home =====
+// Tema de día (6:00–17:59): selva verde y panel verde.
+// Tema de tarde (18:00–5:59): atardecer y panel café.
+// Los colores y las imágenes de cada tema están en css/styles.css (.home--dia / .home--tarde).
+function elegirTemaHome() {
+  const hora = new Date().getHours();
+  const esDeDia = hora >= 6 && hora < 18;
+  const home = $('pantalla-home');
+  home.classList.toggle('home--dia', esDeDia);
+  home.classList.toggle('home--tarde', !esDeDia);
+  $('home-imagen').setAttribute('aria-label', esDeDia
+    ? 'El mono sentado en una rama de la selva, pensando en un número secreto'
+    : 'El mono sentado en una rama de la selva al atardecer, pensando en un número secreto');
+}
+
+// ===== Elegir dificultad =====
 function crearBotonesNivel() {
   const cont = $('niveles');
   for (const id of [1, 2, 3]) {
@@ -204,12 +236,16 @@ function crearBotonesNivel() {
   }
 }
 
-$('nav-jugar').addEventListener('click', irInicio);
+$('logo').addEventListener('click', irHome);
+$('nav-jugar').addEventListener('click', irNiveles);
 $('nav-ranking').addEventListener('click', irRanking);
-$('btn-otra').addEventListener('click', irInicio);
+$('btn-home-jugar').addEventListener('click', irNiveles);
+$('home-ranking').addEventListener('click', irRanking);
+$('btn-otra').addEventListener('click', irNiveles);
 $('btn-ver-ranking').addEventListener('click', irRanking);
 $('form-intento').addEventListener('submit', probar);
 inputNum.addEventListener('input', () => mostrarError(''));
 
+elegirTemaHome();
 crearBotonesNivel();
 render();

@@ -4,20 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Adivinum</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <div class="app">
+  <!-- Pantalla: home (ocupa toda la ventana; el tema cambia de día a tarde según la hora) -->
+  <section id="pantalla-home" class="home home--dia">
+    <div class="home-panel">
+      <span class="home-logo">Adivinum</span>
+      <div class="home-contenido">
+        <h1 class="home-titulo">Un número.<br>Un mono.<br>Pocos intentos.</h1>
+        <p class="home-texto">Adivina el número secreto antes de quedarte sin oportunidades. El mono te dirá si vas frío o caliente.</p>
+        <button id="btn-home-jugar" class="home-jugar">Jugar ahora</button>
+      </div>
+      <footer class="home-pie">
+        <span>3 dificultades · 1 a 1000</span>
+        <button id="home-ranking" class="home-enlace">Ranking</button>
+      </footer>
+    </div>
+    <div id="home-imagen" class="home-imagen" role="img" aria-label="El mono sentado en una rama de la selva, pensando en un número secreto"></div>
+  </section>
+
+  <div class="app" hidden>
 
     <header class="header">
-      <div class="logo">
-        <div class="logo-icono" aria-hidden="true">?</div>
+      <button id="logo" class="logo" aria-label="Adivinum, ir al inicio">
+        <span class="logo-icono" aria-hidden="true">?</span>
         <span class="logo-texto">Adivinum</span>
-      </div>
+      </button>
       <nav class="nav">
-        <button id="nav-jugar" class="nav-btn activo">Jugar</button>
+        <button id="nav-jugar" class="nav-btn">Jugar</button>
         <button id="nav-ranking" class="nav-btn">Ranking</button>
       </nav>
     </header>
@@ -26,11 +45,9 @@
 
       <section class="panel">
 
-        <!-- Pantalla: inicio -->
-        <div id="pantalla-inicio" class="pantalla">
-          <h1 class="titulo">Adivina el número</h1>
-          <p class="texto">El mono piensa un número en secreto. Tú tienes pocos intentos, y él te dice si estás frío o caliente.</p>
-          <h2 class="subtitulo">Elige la dificultad</h2>
+        <!-- Pantalla: elegir dificultad -->
+        <div id="pantalla-niveles" class="pantalla" hidden>
+          <h1 class="titulo">Elige la dificultad</h1>
           <div id="niveles" class="niveles"></div>
         </div>
 
