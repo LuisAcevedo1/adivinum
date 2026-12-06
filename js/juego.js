@@ -334,9 +334,46 @@ function crearBotonesNivel() {
   }
 }
 
-$('logo').addEventListener('click', irHome);
-$('nav-jugar').addEventListener('click', irNiveles);
-$('nav-ranking').addEventListener('click', irRanking);
+// ===== Salir a mitad de partida =====
+// Si ya probaste al menos un número, se pregunta antes de salir (se perdería la partida).
+const dialogoSalida = $('confirmar-salida');
+let accionPendiente = null;
+
+function partidaEmpezada() {
+  return estado.pantalla === 'juego' && estado.historial.length > 0;
+}
+
+function salirDelJuego(accion) {
+  if (!partidaEmpezada()) return accion();
+  accionPendiente = accion;
+  dialogoSalida.showModal();
+  $('dialogo-quedarse').focus();
+}
+
+$('dialogo-quedarse').addEventListener('click', () => dialogoSalida.close());
+$('dialogo-salir').addEventListener('click', () => {
+  const accion = accionPendiente;
+  accionPendiente = null;
+  dialogoSalida.close();
+  if (accion) accion();
+});
+// Clic fuera de la caja (en el fondo oscuro) = seguir jugando
+dialogoSalida.addEventListener('click', (e) => {
+  const caja = dialogoSalida.getBoundingClientRect();
+  const fuera = e.clientX < caja.left || e.clientX > caja.right || e.clientY < caja.top || e.clientY > caja.bottom;
+  if (fuera) dialogoSalida.close();
+});
+// Al cerrar sin salir (botón, Esc o clic fuera), el cursor vuelve al campo del número
+dialogoSalida.addEventListener('close', () => { if (estado.pantalla === 'juego') inputNum.focus(); });
+
+// Cerrar o recargar la pestaña a mitad de partida: el navegador muestra su propio aviso
+window.addEventListener('beforeunload', (e) => {
+  if (partidaEmpezada()) { e.preventDefault(); e.returnValue = ''; }
+});
+
+$('logo').addEventListener('click', () => salirDelJuego(irHome));
+$('nav-jugar').addEventListener('click', () => salirDelJuego(irNiveles));
+$('nav-ranking').addEventListener('click', () => salirDelJuego(irRanking));
 $('btn-home-jugar').addEventListener('click', irNiveles);
 $('home-ranking').addEventListener('click', irRanking);
 $('niveles-logo').addEventListener('click', irHome);

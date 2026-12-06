@@ -41,9 +41,10 @@
 }
 .juego-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .juego-logo {
-  background: none; border: 0; padding: 0;
   color: inherit;
-  font-weight: 800; font-size: 26px;
+  font-weight: 800; font-size: 22px;
+  --logo-acento: var(--j-acento);
+  --logo-acento-texto: var(--j-acento-texto);
 }
 .juego-enlace {
   background: none; border: 0; padding: 0;
@@ -173,6 +174,24 @@
 .puntos { align-self: flex-start; font-weight: 800; font-size: 30px; color: var(--j-acento); }
 #fin-victoria, #fin-derrota { display: flex; flex-direction: column; gap: 10px; }
 .botonera { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+
+/* Diálogo "¿Salir de la partida?": usa los colores del tema (día o tarde) */
+.dialogo {
+  width: min(420px, 90vw);
+  box-sizing: border-box;
+  border: 3px solid var(--j-texto);
+  border-radius: 24px;
+  padding: 28px 32px;
+  background: var(--j-panel);
+  color: var(--j-texto);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, .3);
+}
+.dialogo[open] { animation: aparecer .35s cubic-bezier(.3, 1.4, .5, 1); }
+.dialogo::backdrop { background: rgba(20, 12, 8, .55); }
+@keyframes aparecer { from { transform: scale(.85); opacity: 0; } }
+.dialogo-titulo { margin: 0 0 8px; font-size: 26px; font-weight: 800; }
+.dialogo-texto { margin: 0 0 22px; line-height: 1.5; color: var(--j-suave); }
+.dialogo-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 
 .ranking { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .ranking li {
