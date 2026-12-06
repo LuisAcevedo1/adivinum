@@ -42,7 +42,12 @@ input:focus-visible { outline: 3px solid var(--cafe); outline-offset: 3px; }
   justify-content: space-between;
   gap: 16px;
 }
-.logo { display: flex; align-items: center; gap: 12px; }
+.logo {
+  display: flex; align-items: center; gap: 12px;
+  background: none; border: 0; padding: 0;
+  color: var(--cafe);
+  border-radius: 14px;
+}
 .logo-icono {
   width: 42px; height: 42px;
   border-radius: 12px;
@@ -78,7 +83,6 @@ input:focus-visible { outline: 3px solid var(--cafe); outline-offset: 3px; }
   font-size: 52px;
   line-height: 1.05;
 }
-#pantalla-inicio .titulo { font-size: 56px; }
 .subtitulo { margin: 0; font-family: var(--fuente-titulo); font-weight: 600; font-size: 22px; }
 .texto { margin: 0; max-width: 480px; line-height: 1.5; }
 .negrita { font-weight: 800; margin: 0; }
@@ -105,7 +109,114 @@ input:focus-visible { outline: 3px solid var(--cafe); outline-offset: 3px; }
 .btn-claro { background: transparent; color: var(--cafe); }
 .botonera { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* ===== Inicio: niveles ===== */
+/* ===== Home =====
+   Pantalla dividida: panel de texto a la izquierda y banner a la derecha.
+   El tema (home--dia / home--tarde) lo elige js/juego.js según la hora. */
+.home {
+  --home-fondo: #1F4D3A;      /* panel */
+  --home-texto: #FFF6E3;
+  --home-suave: #D3E9DD;      /* párrafo */
+  --home-pie: #A9CDBE;        /* texto del pie */
+  --home-acento: #FFE08A;     /* botón y enlace */
+  --home-acento-texto: #1F3A2C;
+  /* Exactamente el alto de la ventana: sin scroll vertical */
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  font-family: 'Rubik', system-ui, sans-serif;
+}
+.home--tarde {
+  --home-fondo: #2A1712;
+  --home-texto: #FFF3E4;
+  --home-suave: #E8D3C3;
+  --home-pie: #BFA698;
+  --home-acento: #FF8A5B;
+  --home-acento-texto: #2A1712;
+}
+
+/* Los tamaños usan clamp() con vh/vw: se encogen en ventanas bajas o angostas
+   (o con zoom alto) para que todo quepa sin scroll. */
+.home-panel {
+  width: clamp(420px, 40vw, 640px);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: clamp(20px, 5vh, 40px) clamp(32px, 4.4vw, 56px);
+  background: var(--home-fondo);
+  color: var(--home-texto);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;           /* red de seguridad en pantallas muy bajas */
+}
+.home-logo { font-weight: 800; font-size: clamp(20px, 3.4vh, 26px); letter-spacing: .5px; }
+.home-contenido {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(12px, 2.8vh, 22px);
+  padding: clamp(12px, 3vh, 40px) 0;
+}
+.home-titulo {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(32px, min(3.4vw, 8vh), 58px);
+  line-height: 1.02;
+}
+.home-texto {
+  margin: 0;
+  max-width: 440px;
+  font-weight: 500;
+  font-size: clamp(15px, 2.5vh, 19px);
+  line-height: 1.5;
+  color: var(--home-suave);
+}
+.home-jugar {
+  margin-top: clamp(0px, 1vh, 10px);
+  background: var(--home-acento);
+  color: var(--home-acento-texto);
+  border: 0;
+  border-radius: 14px;
+  padding: clamp(12px, 2.3vh, 18px) 52px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: clamp(20px, 3.4vh, 26px);
+  transition: transform .15s;
+}
+.home-jugar:hover { transform: translateY(-3px); }
+.home-jugar:focus-visible,
+.home-enlace:focus-visible { outline-color: var(--home-acento); }
+
+.home-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--home-pie);
+}
+.home-enlace {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--home-acento);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-imagen {
+  flex: 1;
+  background-size: cover;
+  background-position: right center;
+  background-color: #CFE8D8;
+}
+.home--dia .home-imagen { background-image: url(../img/banner_dia.webp); }
+.home--tarde .home-imagen { background-color: #F6B48A; background-image: url(../img/banner_atardecer.webp); }
+
+/* ===== Elegir dificultad ===== */
 .niveles { display: flex; flex-wrap: wrap; gap: 16px; }
 .nivel {
   flex: 1 1 140px;
@@ -255,7 +366,21 @@ input:focus-visible { outline: 3px solid var(--cafe); outline-offset: 3px; }
 @media (max-width: 760px) {
   .app { padding: 20px 20px 40px; }
   .escenario-col { order: -1; }
-  .titulo, #pantalla-inicio .titulo { font-size: 40px; }
+  .titulo { font-size: 40px; }
+
+  /* Home: el banner arriba (mostrando al mono) y el panel debajo.
+     En el celular sí se permite scroll: la home crece con su contenido. */
+  .home { flex-direction: column-reverse; height: auto; min-height: 100vh; }
+  .home-panel { width: auto; padding: 28px 24px; overflow: visible; }
+  .home-imagen { flex: none; height: 42vh; min-height: 240px; }
+  .home-titulo { font-size: 40px; }
+  .home-texto { font-size: 17px; }
+}
+
+/* Pantallas medianas: el panel se angosta */
+@media (max-width: 1000px) and (min-width: 761px) {
+  .home-panel { width: 400px; padding-inline: 36px; }
+  .home-titulo { font-size: clamp(30px, 6.5vh, 40px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .bounce, .shiver, .sway { animation: none; }
