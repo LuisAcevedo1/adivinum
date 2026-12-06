@@ -1,0 +1,156 @@
+/* ===== Escena del juego =====
+   La parte derecha de la pantalla del juego: fondo de selva, el mono, sus animaciones,
+   los efectos de cada temperatura y el globo de diálogo.
+   Las variables de color (--j-*) vienen de .app en css/juego.css. */
+
+.juego-escena {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  container-type: size;   /* para medir el mono contra el tamaño de la escena */
+}
+.escena-arte { position: absolute; inset: 0; }
+.escena-fondo {
+  position: absolute; inset: 0;
+  background: var(--j-escena) center bottom / cover no-repeat;
+  transition: filter 1.4s;
+}
+.e-derrota .escena-fondo { filter: grayscale(.85) brightness(.92); }
+
+/* El mono se sienta en la roca. La imagen de fondo es cuadrada y se ajusta con cover:
+   su lado mide lo que el lado mayor de la escena, y la roca queda a ~29 % de ese lado desde abajo. */
+.mono {
+  --lado: max(100cqw, 100cqh);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--lado) * .29);
+  width: min(calc(var(--lado) * .5), 45cqh);
+  aspect-ratio: 760 / 602;
+  transform: translateX(-50%);
+}
+.mono img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity .3s;
+  transform-origin: 50% 100%;
+}
+.mono img.visible { opacity: 1; }
+
+/* Animación del mono según el estado (va en la imagen, así no pisa el centrado del contenedor) */
+.m-base img      { animation: respirar 4.5s ease-in-out infinite; }
+.m-congelado img { animation: tiritar .32s linear infinite; }
+.m-frio img      { animation: encoger 1s ease-out forwards, tiritar .7s 1s linear infinite; }
+.m-tibio img     { animation: balanceo 3.6s ease-in-out infinite; }
+.m-caliente img  { animation: rebote 1.2s ease-in-out infinite; }
+.m-victoria img  { animation: salto 1.4s cubic-bezier(.3, 1.6, .5, 1) 3, respirar 4.5s 4.2s ease-in-out infinite; }
+.m-derrota img   { animation: hundirse 1.8s ease-out forwards; }
+@keyframes respirar { 50% { transform: translateY(-4px) scaleY(1.02); } }
+@keyframes tiritar  { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes encoger  { to { transform: scale(.93); } }
+@keyframes balanceo { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes rebote   { 50% { transform: translateY(-18px); } }
+@keyframes salto    { 40% { transform: translateY(-46px) scale(1.05); } }
+@keyframes hundirse { to { transform: translateY(22px) scale(.97); } }
+
+/* Capas de efectos: todas existen, cada estado enciende la suya */
+.capa { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+.tinte { mix-blend-mode: multiply; }
+.e-frio .tinte      { opacity: 1; background: rgba(122, 162, 255, .28); }
+.e-congelado .tinte { opacity: 1; background: rgba(76, 201, 240, .30); }
+.e-tibio .tinte     { opacity: 1; background: rgba(255, 181, 71, .22); }
+.e-caliente .tinte  { opacity: 1; background: rgba(255, 107, 87, .28); }
+
+.escarcha { box-shadow: inset 0 0 90px 30px rgba(235, 250, 255, .95), inset 0 0 0 14px rgba(255, 255, 255, .55); }
+.e-congelado .escarcha, .e-congelado .copos { opacity: 1; }
+.copos span {
+  position: absolute; top: -30px;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(76, 201, 240, .9);
+  animation: caer linear infinite;
+}
+@keyframes caer { to { transform: translateY(110cqh) rotate(220deg); } }
+
+.calor span {
+  position: absolute; bottom: -120px;
+  width: 42%; height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 160, 90, .55), transparent);
+  filter: blur(6px);
+  animation: subir 5.4s ease-in infinite;
+}
+.calor span:nth-child(1) { left: -6%; }
+.calor span:nth-child(2) { left: 30%; animation-delay: -1.8s; }
+.calor span:nth-child(3) { left: 64%; animation-delay: -3.6s; }
+.e-caliente .calor { opacity: 1; }
+@keyframes subir {
+  0%   { transform: translateY(0) scaleX(1); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translateY(-95cqh) scaleX(1.4); opacity: 0; }
+}
+
+.confeti span { position: absolute; top: -30px; border-radius: 3px; animation: confeti linear infinite; }
+.e-victoria .confeti { opacity: 1; }
+@keyframes confeti { to { transform: translateY(110cqh) rotate(720deg); } }
+.destello { background: radial-gradient(circle at 50% 62%, rgba(255, 240, 170, .75), transparent 45%); }
+.e-victoria .destello { opacity: 1; animation: destello 3s ease-in-out infinite; }
+@keyframes destello { 50% { transform: scale(1.15); opacity: .6; } }
+
+/* Luciérnagas: solo de tarde */
+.app--tarde .luces { opacity: 1; }
+.luces span {
+  position: absolute;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #F4FF9A;
+  box-shadow: 0 0 10px 4px rgba(244, 255, 154, .7);
+  animation: flotar ease-in-out infinite;
+}
+@keyframes flotar {
+  0%, 100% { transform: translate(0, 0); opacity: .2; }
+  50%      { transform: translate(14px, -22px); opacity: 1; }
+}
+
+/* Globo de diálogo: hace "pop" con cada mensaje nuevo (dos animaciones iguales para poder reiniciarla) */
+.globo {
+  position: absolute;
+  left: 50%;
+  top: clamp(20px, 5.5vh, 44px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(560px, 86%);
+  box-sizing: border-box;
+  margin: 0;
+  background: #FFFDF7;
+  border: 3px solid var(--j-oscuro);
+  border-radius: 24px;
+  padding: 16px 28px;
+  box-shadow: 0 6px 0 var(--j-oscuro);
+  color: var(--j-oscuro);
+  font-weight: 700;
+  font-size: clamp(18px, 2.8vh, 22px);
+  text-align: center;
+}
+.globo::after {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: -16px;
+  width: 24px; height: 24px;
+  margin-left: -14px;
+  background: #FFFDF7;
+  border-right: 3px solid var(--j-oscuro);
+  border-bottom: 3px solid var(--j-oscuro);
+  transform: rotate(45deg);
+}
+.pop0 { animation: pop0 .7s cubic-bezier(.3, 1.6, .5, 1); }
+.pop1 { animation: pop1 .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop0 { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
+@keyframes pop1 { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
+
+/* Celular: la escena ocupa la parte de arriba */
+@media (max-width: 760px) {
+  .juego-escena { flex: none; height: 52vh; min-height: 320px; }
+  .globo { font-size: 17px; padding: 12px 18px; }
+}

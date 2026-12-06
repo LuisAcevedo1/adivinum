@@ -1,16 +1,17 @@
 // Configuración y textos del juego. Cambia aquí niveles, colores o mensajes
 // sin tocar la lógica de js/juego.js.
 
+// fondo y mono: imágenes de cada columna en la pantalla "Elige tu reto"
 const NIVELES = {
-  1: { nombre: 'Fácil',      tope: 10,   max: 4,  bg: '#9CF0CF' },
-  2: { nombre: 'Intermedio', tope: 100,  max: 7,  bg: '#FFE08A' },
-  3: { nombre: 'Difícil',    tope: 1000, max: 10, bg: '#FFB3A7' }
-};
-
-// Color de fondo del escenario según el estado del mono
-const FONDO_ESTADO = {
-  base: '#FDE9C0', tibio: '#FFD9A0', caliente: '#FFB8A0', frio: '#CFE3FF',
-  congelado: '#B7ECF7', victoria: '#C9F2C7', derrota: '#E6DDD6'
+  1: { nombre: 'Fácil',      tope: 10,   max: 4,  bg: '#9CF0CF',
+       fondo: 'img/fondo_facil.webp',      mono: 'img/mono_facil.webp',
+       alt: 'Mono relajado en una hamaca comiendo una banana' },
+  2: { nombre: 'Intermedio', tope: 100,  max: 7,  bg: '#FFE08A',
+       fondo: 'img/fondo_intermedio.webp', mono: 'img/mono_intermedio.webp',
+       alt: 'Mono concentrado con un ábaco' },
+  3: { nombre: 'Difícil',    tope: 1000, max: 10, bg: '#FFB3A7',
+       fondo: 'img/fondo_dificil.webp',    mono: 'img/mono_dificil.webp',
+       alt: 'Mono explorador con lupa y casco, listo para el reto' }
 };
 
 // Lo que dice el mono
@@ -34,9 +35,6 @@ const ALT_MONO = {
   victoria: 'El mono celebra con un trofeo',
   derrota: 'El mono está triste'
 };
-
-// Animación CSS del mono por estado
-const ANIMACION = { caliente: 'bounce', victoria: 'bounce', frio: 'shiver', tibio: 'sway' };
 
 // Termómetro y chips del historial
 const TEMPERATURAS = [

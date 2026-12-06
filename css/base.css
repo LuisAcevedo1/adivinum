@@ -1,0 +1,16 @@
+/* Adivinum · Base: estilos generales de toda la página
+   (Se carga desde index.html; el orden de los <link> importa: base primero.) */
+
+body {
+  margin: 0;
+  background: #FFF6E3;
+  color: #1F3A2C;
+  font-family: 'Rubik', system-ui, sans-serif;
+  font-size: 18px;
+}
+
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible,
+input:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+[hidden] { display: none !important; }

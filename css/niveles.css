@@ -1,0 +1,158 @@
+/* ===== Elegir dificultad =====
+   Pantalla completa: barra arriba y tres columnas con su escenario.
+   Igual que la home, tiene tema de día (verde) y de tarde (café); el JS pone .niveles--tarde según la hora.
+   Cada columna es un botón: fondo (img/fondo_*.webp), mono (img/mono_*.webp) y tarjeta. */
+.niveles-pantalla {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Rubik', system-ui, sans-serif;
+  color: var(--niv-texto);
+
+  /* Día (6:00–17:59) */
+  --niv-oscuro: #1F4D3A;        /* barra, separadores, bordes */
+  --niv-claro: #FFF6E3;         /* texto de la barra y tarjetas */
+  --niv-acento: #FFE08A;        /* "Volver" y foco */
+  --niv-texto: #1F3A2C;
+  --niv-puntos: #1F7A57;
+  --niv-boton: #1F4D3A;
+  --niv-boton-texto: #FFF6E3;
+}
+/* Tarde (18:00–5:59) */
+.niveles--tarde {
+  --niv-oscuro: #2A1712;
+  --niv-claro: #FFF3E4;
+  --niv-acento: #FF8A5B;
+  --niv-texto: #2A1712;
+  --niv-puntos: #A8482A;
+  --niv-boton: #FF8A5B;
+  --niv-boton-texto: #2A1712;
+}
+/* Los escenarios son de día: de tarde se les pone un tinte naranja encima */
+.niveles--tarde .nivel-col::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #FF9A5B;
+  opacity: .28;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.niveles-barra {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(12px, 2.4vh, 20px) clamp(20px, 3.8vw, 48px);
+  background: var(--niv-oscuro);
+  color: var(--niv-claro);
+}
+.niveles-logo,
+.niveles-volver {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  color: inherit;
+}
+.niveles-logo { justify-self: start; font-weight: 800; font-size: clamp(20px, 3vh, 24px); }
+.niveles-titulo { margin: 0; font-weight: 800; font-size: clamp(22px, 3.8vh, 30px); }
+.niveles-volver {
+  justify-self: end;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--niv-acento);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.niveles-logo:focus-visible,
+.niveles-volver:focus-visible { outline-color: var(--niv-acento); }
+
+.niveles-columnas {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nivel-col {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-right: 3px solid var(--niv-oscuro);
+  padding: 0;
+  background-color: #CFE8D8;
+  background-size: cover;
+  background-position: center;
+  font-family: inherit;
+  color: inherit;
+}
+.nivel-col:last-child { border-right: 0; }
+.nivel-col:focus-visible { outline: 4px solid var(--niv-acento); outline-offset: -8px; }
+
+/* El mono se apoya justo encima de la tarjeta */
+.nivel-mono {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--alto-tarjeta) + 32px);
+  transform: translateX(-50%);
+  width: min(96%, 46vh);
+  height: auto;
+  transition: transform .2s;
+}
+.nivel-col { --alto-tarjeta: clamp(130px, 22vh, 170px); }
+
+.nivel-tarjeta {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  min-height: var(--alto-tarjeta);
+  box-sizing: border-box;
+  background: var(--niv-claro);
+  border: 3px solid var(--niv-oscuro);
+  border-radius: 20px;
+  padding: clamp(10px, 2vh, 16px) 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  transition: transform .2s;
+}
+.nivel-nombre { font-weight: 800; font-size: clamp(24px, 4.2vh, 34px); line-height: 1.1; }
+.nivel-datos { font-weight: 500; font-size: clamp(14px, 2vh, 16px); }
+.nivel-pie {
+  margin-top: clamp(4px, 1.2vh, 10px);
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.nivel-puntos { font-weight: 700; font-size: 15px; color: var(--niv-puntos); }
+.nivel-empezar {
+  background: var(--niv-boton);
+  color: var(--niv-boton-texto);
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.nivel-col:hover .nivel-mono { transform: translateX(-50%) translateY(-10px); }
+.nivel-col:hover .nivel-tarjeta { transform: translateY(-4px); }
+
+/* Celular: las columnas pasan a filas y la página hace scroll */
+@media (max-width: 760px) {
+  .niveles-pantalla { height: auto; min-height: 100vh; }
+  .niveles-barra { grid-template-columns: 1fr auto; }
+  .niveles-titulo { grid-column: 1 / -1; grid-row: 2; }
+  .niveles-columnas { grid-template-columns: 1fr; }
+  .nivel-col { min-height: 380px; border-right: 0; border-bottom: 3px solid var(--niv-oscuro); background-position: center 60%; }
+  .nivel-col:last-child { border-bottom: 0; }
+  .nivel-col { --alto-tarjeta: 130px; }
+  .nivel-mono { width: min(80%, 300px); }
+}
