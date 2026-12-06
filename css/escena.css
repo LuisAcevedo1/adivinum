@@ -45,6 +45,7 @@
 .m-frio img      { animation: encoger 1s ease-out forwards, tiritar .7s 1s linear infinite; }
 .m-tibio img     { animation: balanceo 3.6s ease-in-out infinite; }
 .m-caliente img  { animation: rebote 1.2s ease-in-out infinite; }
+.m-quemando img  { animation: rebote .8s ease-in-out infinite; }
 .m-victoria img  { animation: salto 1.4s cubic-bezier(.3, 1.6, .5, 1) 3, respirar 4.5s 4.2s ease-in-out infinite; }
 .m-derrota img   { animation: hundirse 1.8s ease-out forwards; }
 @keyframes respirar { 50% { transform: translateY(-4px) scaleY(1.02); } }
@@ -62,6 +63,7 @@
 .e-congelado .tinte { opacity: 1; background: rgba(76, 201, 240, .30); }
 .e-tibio .tinte     { opacity: 1; background: rgba(255, 181, 71, .22); }
 .e-caliente .tinte  { opacity: 1; background: rgba(255, 107, 87, .28); }
+.e-quemando .tinte  { opacity: 1; background: rgba(240, 60, 40, .42); }
 
 .escarcha { box-shadow: inset 0 0 90px 30px rgba(235, 250, 255, .95), inset 0 0 0 14px rgba(255, 255, 255, .55); }
 .e-congelado .escarcha, .e-congelado .copos { opacity: 1; }
@@ -84,7 +86,8 @@
 .calor span:nth-child(1) { left: -6%; }
 .calor span:nth-child(2) { left: 30%; animation-delay: -1.8s; }
 .calor span:nth-child(3) { left: 64%; animation-delay: -3.6s; }
-.e-caliente .calor { opacity: 1; }
+.e-caliente .calor, .e-quemando .calor { opacity: 1; }
+.e-quemando .calor span { animation-duration: 3.2s; }
 @keyframes subir {
   0%   { transform: translateY(0) scaleX(1); opacity: 0; }
   30%  { opacity: 1; }
@@ -112,6 +115,9 @@
   0%, 100% { transform: translate(0, 0); opacity: .2; }
   50%      { transform: translate(14px, -22px); opacity: 1; }
 }
+
+/* Segunda línea del globo: hacia dónde ir, en grande */
+.globo-pista { display: block; margin-top: 4px; font-size: 1.2em; font-weight: 800; }
 
 /* Globo de diálogo: hace "pop" con cada mensaje nuevo (dos animaciones iguales para poder reiniciarla) */
 .globo {

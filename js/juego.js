@@ -122,6 +122,7 @@ function render() {
   if (estado.pantalla === 'juego') renderJuego();
   if (estado.pantalla === 'fin') renderFin();
   if (estado.pantalla === 'ranking') renderRanking();
+  renderHistorial();
 
   renderMono();
 }
@@ -133,16 +134,44 @@ function renderJuego() {
 
   actualizarTermometro(estado.mono);
 
-  // Historial: solo se agregan los intentos nuevos, así cada chip entra con su animación una vez
-  $('bloque-historial').hidden = usados === 0;
+  // Rango posible: lo que se deduce de los intentos ("El número está entre 76 y 79")
+  const rango = calcularRango();
+  $('termo-rango').hidden = usados === 0;
+  $('termo-rango').textContent = rango.min === rango.max
+    ? '¡Solo queda el ' + rango.min + '!'
+    : 'El número está entre ' + rango.min + ' y ' + rango.max;
+}
+
+function calcularRango() {
+  let min = 1, max = estado.tope;
+  for (const h of estado.historial) {
+    if (h.dir === 'sube') min = Math.max(min, h.n + 1);
+    else max = Math.min(max, h.n - 1);
+  }
+  return { min, max };
+}
+
+// Historial: se ve en el juego y en el fin. Solo se agregan los intentos nuevos,
+// así cada chip entra con su animación una vez.
+function renderHistorial() {
+  const usados = estado.historial.length;
+  const visible = (estado.pantalla === 'juego' || estado.pantalla === 'fin') && usados > 0;
+  $('bloque-historial').hidden = !visible;
   const historial = $('historial');
   if (historial.children.length > usados) historial.innerHTML = '';
   for (const h of estado.historial.slice(historial.children.length)) {
     const chip = document.createElement('span');
     chip.className = 'chip';
     chip.style.background = CHIP_COLOR[h.est];
-    const flecha = h.est === 'victoria' ? '✓' : (h.dir === 'sube' ? '↑' : '↓');
-    chip.innerHTML = h.n + ' ' + flecha + ' <small>' + CHIP_NOMBRE[h.est] + '</small>';
+    if (h.est === 'victoria') {
+      chip.innerHTML = '<strong>' + h.n + '</strong> ✓ ¡Acierto!';
+      chip.setAttribute('aria-label', h.n + ': ¡acierto!');
+    } else {
+      // Triángulo grueso y la palabra: se entiende aunque no se lea el globo
+      const sube = h.dir === 'sube';
+      chip.innerHTML = '<strong>' + h.n + '</strong> <span class="chip-dir">' + (sube ? '▲ subir' : '▼ bajar') + '</span>';
+      chip.setAttribute('aria-label', h.n + ': ' + CHIP_NOMBRE[h.est] + ', el número es ' + (sube ? 'mayor' : 'menor'));
+    }
     historial.appendChild(chip);
   }
 }
@@ -152,7 +181,7 @@ function crearTermometro() {
   for (const t of TEMPERATURAS) {
     const et = document.createElement('span');
     et.dataset.temp = t.id;
-    et.textContent = t.nombre;
+    et.textContent = t.corto;
     $('termo-etiquetas').appendChild(et);
   }
 }
@@ -195,36 +224,41 @@ let vecesGlobo = 0;
 function renderMono() {
   const est = estado.mono;
 
-  // Mensaje del globo
+  // Mensaje del globo: la temperatura y, en grande, hacia dónde ir ("▼ Es menor que 80")
   let msg = MENSAJES[est];
+  let pista = '';
   const ultimo = estado.historial[estado.historial.length - 1];
-  if (ultimo && ['congelado', 'frio', 'tibio', 'caliente'].includes(est)) {
-    msg += ultimo.dir === 'sube' ? ' Prueba más alto ↑' : ' Prueba más bajo ↓';
+  const esTemperatura = TEMPERATURAS.some((t) => t.id === est);
+  if (ultimo && esTemperatura && estado.pantalla === 'juego') {
+    pista = ultimo.dir === 'sube' ? '▲ Es mayor que ' + ultimo.n : '▼ Es menor que ' + ultimo.n;
   }
   if (est === 'derrota') msg = 'Era el ' + estado.secreto + '. ¡Otra vez!';
   if (estado.pantalla === 'ranking') msg = 'Aquí verás a los mejores.';
   const globo = $('mensaje');
-  if (globo.textContent !== msg) {
+  if ($('globo-texto').textContent !== msg || $('globo-pista').textContent !== pista) {
     // Mensaje nuevo: se alterna pop0/pop1 para que la animación vuelva a empezar
     vecesGlobo++;
     globo.className = 'globo pop' + (vecesGlobo % 2);
-    globo.textContent = msg;
+    $('globo-texto').textContent = msg;
+    $('globo-pista').textContent = pista;
+    $('globo-pista').hidden = !pista;
   }
 
   // Escena: la clase e-<estado> enciende los efectos y m-<estado> anima al mono
   $('escena').className = 'juego-escena e-' + est;
   $('escena-arte').setAttribute('aria-label', ALT_MONO[est]);
   $('mono').className = 'mono m-' + est;
+  const imagen = IMAGEN_MONO[est] || est;
   document.querySelectorAll('#mono img').forEach((img) => {
-    img.classList.toggle('visible', img.dataset.estado === est);
+    img.classList.toggle('visible', img.dataset.estado === imagen);
   });
 }
 
 // ===== Tema según la hora =====
 // Tema de día (6:00–17:59): selva verde, panel y barra verdes.
 // Tema de tarde (18:00–5:59): atardecer, panel y barra cafés.
-// Los colores y las imágenes de cada tema están en css/styles.css
-// (.home--dia / .home--tarde, .niveles--tarde y .app--tarde).
+// Los colores y las imágenes de cada tema están en css/home.css (.home--dia / .home--tarde),
+// css/niveles.css (.niveles--tarde) y css/juego.css (.app--tarde).
 function elegirTema() {
   const hora = new Date().getHours();
   const esDeDia = hora >= 6 && hora < 18;
@@ -307,7 +341,7 @@ $('btn-home-jugar').addEventListener('click', irNiveles);
 $('home-ranking').addEventListener('click', irRanking);
 $('niveles-logo').addEventListener('click', irHome);
 $('niveles-volver').addEventListener('click', irHome);
-$('btn-otra').addEventListener('click', irNiveles);
+$('btn-otra').addEventListener('click', () => empezar(estado.nivel));   // otra partida del mismo nivel
 $('btn-ver-ranking').addEventListener('click', irRanking);
 $('form-intento').addEventListener('submit', probar);
 inputNum.addEventListener('input', () => mostrarError(''));
