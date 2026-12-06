@@ -7,8 +7,13 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- Estilos: uno por pantalla. base.css va primero. -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/niveles.css">
+  <link rel="stylesheet" href="css/juego.css">
+  <link rel="stylesheet" href="css/escena.css">
 </head>
 <body>
   <!-- Pantalla: home (ocupa toda la ventana; el tema cambia de día a tarde según la hora) -->
@@ -28,98 +33,110 @@
     <div id="home-imagen" class="home-imagen" role="img" aria-label="El mono sentado en una rama de la selva, pensando en un número secreto"></div>
   </section>
 
+  <!-- Pantalla: elegir dificultad (ocupa toda la ventana; las columnas se crean en js/juego.js) -->
+  <section id="pantalla-niveles" class="niveles-pantalla" hidden>
+    <header class="niveles-barra">
+      <button id="niveles-logo" class="niveles-logo" aria-label="Adivinum, ir al inicio">Adivinum</button>
+      <h1 class="niveles-titulo">Elige tu reto</h1>
+      <button id="niveles-volver" class="niveles-volver">← Volver</button>
+    </header>
+    <div id="niveles" class="niveles-columnas"></div>
+  </section>
+
+  <!-- Juego, fin y ranking: panel a la izquierda y la escena del mono a la derecha.
+       Ocupa toda la ventana; el tema cambia de día a tarde según la hora (.app--tarde). -->
   <div class="app" hidden>
 
-    <header class="header">
-      <button id="logo" class="logo" aria-label="Adivinum, ir al inicio">
-        <span class="logo-icono" aria-hidden="true">?</span>
-        <span class="logo-texto">Adivinum</span>
-      </button>
-      <nav class="nav">
-        <button id="nav-jugar" class="nav-btn">Jugar</button>
-        <button id="nav-ranking" class="nav-btn">Ranking</button>
-      </nav>
-    </header>
+    <section class="juego-panel">
+      <header class="juego-barra">
+        <button id="logo" class="juego-logo" aria-label="Adivinum, ir al inicio">Adivinum</button>
+        <button id="nav-ranking" class="juego-enlace">Ranking</button>
+      </header>
 
-    <main class="main">
-
-      <section class="panel">
-
-        <!-- Pantalla: elegir dificultad -->
-        <div id="pantalla-niveles" class="pantalla" hidden>
-          <h1 class="titulo">Elige la dificultad</h1>
-          <div id="niveles" class="niveles"></div>
+      <!-- Pantalla: juego -->
+      <div id="pantalla-juego" class="pantalla" hidden>
+        <div class="juego-cabecera">
+          <span id="juego-nivel" class="pastilla"></span>
+          <span id="juego-intento" class="contador"></span>
         </div>
-
-        <!-- Pantalla: juego -->
-        <div id="pantalla-juego" class="pantalla" hidden>
-          <div class="juego-cabecera">
-            <span id="juego-nivel" class="pastilla"></span>
-            <span id="juego-intento" class="contador"></span>
+        <form id="form-intento" class="form">
+          <label for="num" class="subtitulo">Tu número</label>
+          <div class="form-fila">
+            <input id="num" type="text" inputmode="numeric" autocomplete="off" placeholder="?" class="input-num">
+            <button type="submit" class="btn-probar">Probar</button>
           </div>
-          <form id="form-intento" class="form">
-            <label for="num" class="subtitulo">Tu número</label>
-            <div class="form-fila">
-              <input id="num" type="text" inputmode="numeric" autocomplete="off" placeholder="?" class="input-num">
-              <button type="submit" class="btn btn-oscuro btn-probar">Probar</button>
-            </div>
-            <div id="error" role="alert" class="error" hidden></div>
-          </form>
-          <div class="bloque">
-            <span class="negrita">Temperatura</span>
-            <div id="termometro" class="termometro"></div>
+          <div id="error" role="alert" class="error" hidden></div>
+        </form>
+        <div class="bloque">
+          <span class="negrita">Temperatura</span>
+          <!-- Medidor: barra de frío a calor y un marcador que se mueve (no son botones) -->
+          <div id="termometro" class="termometro" role="img" aria-label="Temperatura: aún sin pista">
+            <div class="medidor"><span class="marca"></span></div>
+            <div id="termo-etiquetas" class="etiquetas" aria-hidden="true"></div>
           </div>
-          <div id="bloque-historial" class="bloque" hidden>
-            <span class="negrita">Tus intentos</span>
-            <div id="historial" class="historial"></div>
-          </div>
+          <span id="termo-pista" class="pista">Prueba un número y el marcador te dirá qué tan cerca estás.</span>
         </div>
-
-        <!-- Pantalla: fin de partida -->
-        <div id="pantalla-fin" class="pantalla" hidden>
-          <div id="fin-victoria" hidden>
-            <h1 class="titulo">¡Lo adivinaste!</h1>
-            <p class="texto">Era el <strong class="fin-secreto"></strong>. Lo lograste en <span id="fin-usados"></span> intentos.</p>
-            <div id="fin-puntos" class="puntos"></div>
-          </div>
-          <div id="fin-derrota" hidden>
-            <h1 class="titulo">Se acabaron los intentos</h1>
-            <p class="texto">El número era <strong class="fin-secreto"></strong>. Cada partida es nueva: inténtalo otra vez.</p>
-          </div>
-          <div class="botonera">
-            <button id="btn-otra" class="btn btn-oscuro">Jugar de nuevo</button>
-            <button id="btn-ver-ranking" class="btn btn-claro">Ver ranking</button>
-          </div>
+        <div id="bloque-historial" class="bloque" hidden>
+          <span class="negrita">Tus intentos</span>
+          <div id="historial" class="historial"></div>
         </div>
+      </div>
 
-        <!-- Pantalla: ranking -->
-        <div id="pantalla-ranking" class="pantalla" hidden>
-          <h1 class="titulo">Ranking global</h1>
-          <span class="pastilla">Próximamente · versión 2</span>
-          <p class="texto">Aquí aparecerá el top 10 de todos los jugadores.</p>
-          <ol id="ranking" class="ranking"></ol>
-          <p id="mejor" class="negrita" hidden></p>
+      <!-- Pantalla: fin de partida -->
+      <div id="pantalla-fin" class="pantalla" hidden>
+        <div id="fin-victoria" hidden>
+          <h1 class="titulo">¡Era el <span class="fin-secreto"></span>!</h1>
+          <p class="texto">Lo adivinaste en <span id="fin-usados"></span> intentos.</p>
+          <div id="fin-puntos" class="puntos"></div>
         </div>
-
-      </section>
-
-      <!-- Escenario del mono -->
-      <section class="escenario-col">
-        <div id="mensaje" class="globo" aria-live="polite"></div>
-        <div id="escenario" class="escenario" role="img">
-          <div id="mono" class="mono">
-            <img alt="" data-estado="base" src="img/estado_base.webp">
-            <img alt="" data-estado="tibio" src="img/estado_tibio.webp">
-            <img alt="" data-estado="caliente" src="img/estado_caliente.webp">
-            <img alt="" data-estado="frio" src="img/estado_frio.webp">
-            <img alt="" data-estado="congelado" src="img/estado_congelado.webp">
-            <img alt="" data-estado="derrota" src="img/estado_derrota.webp">
-            <img alt="" data-estado="victoria" src="img/estado_victoria.webp">
-          </div>
+        <div id="fin-derrota" hidden>
+          <h1 class="titulo">Era el <span class="fin-secreto"></span></h1>
+          <p class="texto">Se acabaron los intentos. ¡El mono te espera para la revancha!</p>
         </div>
-      </section>
+        <div class="botonera">
+          <button id="btn-otra" class="btn-acento">Jugar de nuevo</button>
+          <button id="btn-ver-ranking" class="juego-enlace">Ver ranking</button>
+        </div>
+      </div>
 
-    </main>
+      <!-- Pantalla: ranking -->
+      <div id="pantalla-ranking" class="pantalla" hidden>
+        <h1 class="titulo">Ranking global</h1>
+        <span class="pastilla">Próximamente · versión 2</span>
+        <p class="texto">Aquí aparecerá el top 10 de todos los jugadores.</p>
+        <ol id="ranking" class="ranking"></ol>
+        <p id="mejor" class="negrita" hidden></p>
+      </div>
+
+      <footer class="juego-pie">
+        <button id="nav-jugar" class="juego-enlace">← Cambiar dificultad</button>
+      </footer>
+    </section>
+
+    <!-- Escena del mono: fondo de selva, el mono y las capas de efectos de cada estado (e-base, e-frio, ...) -->
+    <section id="escena" class="juego-escena e-base">
+      <div id="escena-arte" class="escena-arte" role="img">
+        <div class="escena-fondo"></div>
+        <div class="capa tinte"></div>
+        <div class="capa destello"></div>
+        <div id="mono" class="mono m-base">
+          <img alt="" data-estado="base" src="img/estado_base.webp">
+          <img alt="" data-estado="tibio" src="img/estado_tibio.webp">
+          <img alt="" data-estado="caliente" src="img/estado_caliente.webp">
+          <img alt="" data-estado="frio" src="img/estado_frio.webp">
+          <img alt="" data-estado="congelado" src="img/estado_congelado.webp">
+          <img alt="" data-estado="derrota" src="img/estado_derrota.webp">
+          <img alt="" data-estado="victoria" src="img/estado_victoria.webp">
+        </div>
+        <div class="capa escarcha"></div>
+        <div id="copos" class="capa copos"></div>
+        <div class="capa calor"><span></span><span></span><span></span></div>
+        <div id="confeti" class="capa confeti"></div>
+        <div id="luces" class="capa luces"></div>
+      </div>
+      <p id="mensaje" class="globo" aria-live="polite"></p>
+    </section>
+
   </div>
 
   <script src="js/datos.js"></script>

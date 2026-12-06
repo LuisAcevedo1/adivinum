@@ -1,0 +1,192 @@
+/* ===== Juego, fin y ranking =====
+   Panel a la izquierda y la escena del mono a la derecha, a toda la ventana.
+   Tema de día por defecto; el JS pone .app--tarde de 18:00 a 5:59. */
+.app {
+  --j-panel: #1F4D3A;
+  --j-texto: #FFF6E3;
+  --j-suave: #D3E9DD;
+  --j-acento: #FFE08A;
+  --j-acento-texto: #1F3A2C;
+  --j-linea: #2E6A51;
+  --j-oscuro: #1F3A2C;
+  --j-escena: url(../img/escenario_dia.webp);
+
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+}
+.app--tarde {
+  --j-panel: #2A1712;
+  --j-texto: #FFF3E4;
+  --j-suave: #E8D3C3;
+  --j-acento: #FF8A5B;
+  --j-acento-texto: #2A1712;
+  --j-linea: #4A2C22;
+  --j-oscuro: #2A1712;
+  --j-escena: url(../img/escenario_tarde.webp);
+}
+
+/* ----- Panel ----- */
+.juego-panel {
+  width: clamp(360px, 36vw, 480px);
+  flex: none;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: var(--j-panel);
+  color: var(--j-texto);
+  padding: clamp(20px, 4.5vh, 36px) clamp(24px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.8vh, 22px);
+}
+.juego-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.juego-logo {
+  background: none; border: 0; padding: 0;
+  color: inherit;
+  font-weight: 800; font-size: 26px;
+}
+.juego-enlace {
+  background: none; border: 0; padding: 0;
+  color: var(--j-acento);
+  font-weight: 700; font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.juego-panel button:focus-visible,
+.juego-panel input:focus-visible { outline-color: var(--j-acento); }
+.juego-pie { margin-top: auto; }
+
+.pantalla { display: flex; flex-direction: column; gap: clamp(14px, 2.8vh, 22px); }
+.juego-cabecera {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: center; justify-content: space-between;
+  padding-top: clamp(12px, 2.2vh, 18px);
+  border-top: 2px solid var(--j-linea);
+}
+.pastilla {
+  align-self: flex-start;
+  background: var(--j-acento);
+  color: var(--j-acento-texto);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.contador { font-weight: 800; font-size: 18px; }
+
+.titulo { margin: 0; font-weight: 800; font-size: clamp(30px, 5vh, 38px); line-height: 1.1; }
+.subtitulo { margin: 0; font-weight: 800; font-size: 20px; }
+.texto { margin: 0; line-height: 1.5; color: var(--j-suave); }
+.negrita { margin: 0; font-weight: 800; }
+
+.form { display: flex; flex-direction: column; gap: 10px; }
+.form-fila { display: flex; gap: 12px; }
+.input-num {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  box-sizing: border-box;
+  border: 3px solid var(--j-texto);
+  border-radius: 16px;
+  background: var(--j-texto);
+  color: var(--j-oscuro);
+  font: 800 28px 'Rubik', sans-serif;
+  padding: 0 18px;
+}
+.btn-probar,
+.btn-acento {
+  border: 0;
+  border-radius: 16px;
+  background: var(--j-acento);
+  color: var(--j-acento-texto);
+  font-weight: 800;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .25);
+  transition: transform .1s;
+}
+.btn-probar { height: 60px; padding: 0 26px; font-size: 22px; }
+.btn-acento { padding: 16px 26px; font-size: 20px; }
+.btn-probar:active,
+.btn-acento:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.error { font-weight: 700; font-size: 15px; color: var(--j-acento); }
+
+.bloque { display: flex; flex-direction: column; gap: 10px; }
+
+/* Termómetro: un medidor, no botones. Barra continua de frío a calor y un marcador que se mueve. */
+.medidor {
+  position: relative;
+  height: 14px;
+  margin: 14px 13px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4CC9F0, #7AA2FF 35%, #FFB547 65%, #FF6B57);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, .25);
+}
+.marca {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 26px; height: 26px;
+  margin: -13px 0 0 -13px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--j-texto);
+  border: 4px solid var(--j-oscuro);
+  box-shadow: 0 0 0 3px var(--j-texto);
+  opacity: 0;
+  transition: left 1.2s cubic-bezier(.4, 1.4, .5, 1), opacity .6s;
+}
+.p-congelado .marca { left: 12.5%; opacity: 1; }
+.p-frio .marca      { left: 37.5%; opacity: 1; }
+.p-tibio .marca     { left: 62.5%; opacity: 1; }
+.p-caliente .marca  { left: 87.5%; opacity: 1; }
+.p-victoria .marca  { left: 100%;  opacity: 1; }
+.p-congelado .marca, .p-frio .marca, .p-tibio .marca, .p-caliente .marca { animation: brillo 2.4s ease-in-out infinite; }
+@keyframes brillo { 50% { box-shadow: 0 0 0 7px rgba(255, 255, 255, .25); } }
+.etiquetas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--j-suave);
+}
+.etiquetas span { opacity: .7; transition: opacity .6s; }
+.etiquetas span.activa { opacity: 1; font-weight: 800; color: var(--j-texto); }
+.pista { font-size: 14px; font-style: italic; color: var(--j-suave); }
+
+.historial { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 800;
+  font-size: 16px;
+  color: #1F1A17;
+  animation: entrar .7s cubic-bezier(.3, 1.4, .5, 1);
+}
+.chip small { font-weight: 600; font-size: 12px; }
+@keyframes entrar { from { transform: translateX(-24px); opacity: 0; } }
+
+.puntos { align-self: flex-start; font-weight: 800; font-size: 30px; color: var(--j-acento); }
+#fin-victoria, #fin-derrota { display: flex; flex-direction: column; gap: 10px; }
+.botonera { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+
+.ranking { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.ranking li {
+  display: flex; align-items: center; gap: 14px;
+  border: 2px solid var(--j-linea);
+  border-radius: 16px;
+  padding: 10px 16px;
+}
+.ranking-pos { font-weight: 800; font-size: 22px; width: 28px; }
+.ranking-barra { height: 12px; background: var(--j-linea); border-radius: 999px; }
+
+/* Celular: la escena arriba y el panel debajo; la página hace scroll */
+@media (max-width: 760px) {
+  .app { flex-direction: column-reverse; height: auto; min-height: 100vh; }
+  .juego-panel { width: auto; overflow: visible; padding: 24px 20px 32px; }
+}
+
+/* Quien pide menos movimiento en su sistema no ve animaciones en el juego */
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after { animation: none !important; transition: none !important; }
+}

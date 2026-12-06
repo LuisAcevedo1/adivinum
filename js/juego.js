@@ -109,15 +109,15 @@ function render() {
   // Pantalla visible
   for (const nombre in pantallas) pantallas[nombre].hidden = nombre !== estado.pantalla;
 
-  // La home ocupa toda la ventana: se esconde el resto de la app (header, panel y mono)
-  const enHome = estado.pantalla === 'home';
-  document.querySelector('.app').hidden = enHome;
+  // La home y "Elige tu reto" ocupan toda la ventana: se esconde el resto de la app (header, panel y mono)
+  const pantallaCompleta = estado.pantalla === 'home' || estado.pantalla === 'niveles';
+  document.querySelector('.app').hidden = pantallaCompleta;
 
   // Navegación
   $('nav-jugar').classList.toggle('activo', ['niveles', 'juego', 'fin'].includes(estado.pantalla));
   $('nav-ranking').classList.toggle('activo', estado.pantalla === 'ranking');
 
-  if (enHome) return;
+  if (pantallaCompleta) return;
 
   if (estado.pantalla === 'juego') renderJuego();
   if (estado.pantalla === 'fin') renderFin();
@@ -131,13 +131,13 @@ function renderJuego() {
   $('juego-nivel').textContent = NIVELES[estado.nivel].nombre + ' · 1 a ' + estado.tope;
   $('juego-intento').textContent = 'Intento ' + Math.min(usados + 1, estado.max) + ' de ' + estado.max;
 
-  crearTermometro($('termometro'), estado.mono);
+  actualizarTermometro(estado.mono);
 
-  // Historial
+  // Historial: solo se agregan los intentos nuevos, así cada chip entra con su animación una vez
   $('bloque-historial').hidden = usados === 0;
   const historial = $('historial');
-  historial.innerHTML = '';
-  for (const h of estado.historial) {
+  if (historial.children.length > usados) historial.innerHTML = '';
+  for (const h of estado.historial.slice(historial.children.length)) {
     const chip = document.createElement('span');
     chip.className = 'chip';
     chip.style.background = CHIP_COLOR[h.est];
@@ -147,16 +147,25 @@ function renderJuego() {
   }
 }
 
-// Dibuja los segmentos del termómetro (se usa en el juego y en la home)
-function crearTermometro(contenedor, activo) {
-  contenedor.innerHTML = '';
+// Termómetro: los nombres bajo la barra se crean una vez; el marcador se mueve con la clase p-<estado>
+function crearTermometro() {
   for (const t of TEMPERATURAS) {
-    const seg = document.createElement('div');
-    seg.className = 'segmento' + (activo === t.id ? ' activo' : '');
-    seg.style.background = t.color;
-    seg.textContent = t.nombre;
-    contenedor.appendChild(seg);
+    const et = document.createElement('span');
+    et.dataset.temp = t.id;
+    et.textContent = t.nombre;
+    $('termo-etiquetas').appendChild(et);
   }
+}
+
+function actualizarTermometro(est) {
+  const termo = $('termometro');
+  termo.className = 'termometro p-' + est;
+  const t = TEMPERATURAS.find((x) => x.id === est);
+  termo.setAttribute('aria-label', t ? 'Temperatura: ' + t.nombre : 'Temperatura: aún sin pista');
+  $('termo-etiquetas').querySelectorAll('span').forEach((el) => {
+    el.classList.toggle('activa', el.dataset.temp === est);
+  });
+  $('termo-pista').hidden = !!t;
 }
 
 function renderFin() {
@@ -181,6 +190,8 @@ function renderRanking() {
   $('mejor').textContent = 'Tu mejor puntaje en esta sesión: ' + estado.mejor;
 }
 
+let vecesGlobo = 0;
+
 function renderMono() {
   const est = estado.mono;
 
@@ -192,45 +203,98 @@ function renderMono() {
   }
   if (est === 'derrota') msg = 'Era el ' + estado.secreto + '. ¡Otra vez!';
   if (estado.pantalla === 'ranking') msg = 'Aquí verás a los mejores.';
-  $('mensaje').textContent = msg;
+  const globo = $('mensaje');
+  if (globo.textContent !== msg) {
+    // Mensaje nuevo: se alterna pop0/pop1 para que la animación vuelva a empezar
+    vecesGlobo++;
+    globo.className = 'globo pop' + (vecesGlobo % 2);
+    globo.textContent = msg;
+  }
 
-  // Escenario e imagen
-  const escenario = $('escenario');
-  escenario.style.background = FONDO_ESTADO[est];
-  escenario.setAttribute('aria-label', ALT_MONO[est]);
-  $('mono').className = 'mono ' + (ANIMACION[est] || '');
+  // Escena: la clase e-<estado> enciende los efectos y m-<estado> anima al mono
+  $('escena').className = 'juego-escena e-' + est;
+  $('escena-arte').setAttribute('aria-label', ALT_MONO[est]);
+  $('mono').className = 'mono m-' + est;
   document.querySelectorAll('#mono img').forEach((img) => {
     img.classList.toggle('visible', img.dataset.estado === est);
   });
 }
 
-// ===== Home =====
-// Tema de día (6:00–17:59): selva verde y panel verde.
-// Tema de tarde (18:00–5:59): atardecer y panel café.
-// Los colores y las imágenes de cada tema están en css/styles.css (.home--dia / .home--tarde).
-function elegirTemaHome() {
+// ===== Tema según la hora =====
+// Tema de día (6:00–17:59): selva verde, panel y barra verdes.
+// Tema de tarde (18:00–5:59): atardecer, panel y barra cafés.
+// Los colores y las imágenes de cada tema están en css/styles.css
+// (.home--dia / .home--tarde, .niveles--tarde y .app--tarde).
+function elegirTema() {
   const hora = new Date().getHours();
   const esDeDia = hora >= 6 && hora < 18;
   const home = $('pantalla-home');
   home.classList.toggle('home--dia', esDeDia);
   home.classList.toggle('home--tarde', !esDeDia);
+  $('pantalla-niveles').classList.toggle('niveles--tarde', !esDeDia);
+  document.querySelector('.app').classList.toggle('app--tarde', !esDeDia);
   $('home-imagen').setAttribute('aria-label', esDeDia
     ? 'El mono sentado en una rama de la selva, pensando en un número secreto'
     : 'El mono sentado en una rama de la selva al atardecer, pensando en un número secreto');
 }
 
+// ===== Efectos de la escena =====
+// Copos (congelado), confeti (victoria) y luciérnagas (tarde): posiciones y tiempos variados.
+function crearEfectos() {
+  const azar = (min, max) => min + Math.random() * (max - min);
+  const llenar = (id, cuantos, estilo) => {
+    const capa = $(id);
+    for (let i = 0; i < cuantos; i++) {
+      const s = document.createElement('span');
+      estilo(s, i);
+      capa.appendChild(s);
+    }
+  };
+  llenar('copos', 16, (s) => {
+    s.textContent = '❄';
+    s.style.left = azar(4, 96) + '%';
+    s.style.fontSize = Math.round(azar(14, 28)) + 'px';
+    s.style.animationDuration = azar(7, 13) + 's';
+    s.style.animationDelay = -azar(0, 10) + 's';
+  });
+  const colores = ['#FFE08A', '#FF6B57', '#5EE0B5', '#7AA2FF', '#FFB547', '#FF8A5B'];
+  llenar('confeti', 24, (s, i) => {
+    s.style.left = azar(2, 98) + '%';
+    s.style.background = colores[i % colores.length];
+    s.style.width = Math.round(azar(8, 16)) + 'px';
+    s.style.height = Math.round(azar(12, 20)) + 'px';
+    s.style.animationDuration = azar(4, 7) + 's';
+    s.style.animationDelay = -azar(0, 6) + 's';
+  });
+  llenar('luces', 10, (s) => {
+    s.style.left = azar(6, 94) + '%';
+    s.style.top = azar(30, 90) + '%';
+    s.style.animationDuration = azar(5, 9) + 's';
+    s.style.animationDelay = -azar(0, 4) + 's';
+  });
+}
+
 // ===== Elegir dificultad =====
+// Una columna por nivel: escenario de fondo, el mono del nivel y una tarjeta con los datos.
+// Toda la columna es el botón que empieza la partida.
 function crearBotonesNivel() {
   const cont = $('niveles');
   for (const id of [1, 2, 3]) {
     const c = NIVELES[id];
     const btn = document.createElement('button');
-    btn.className = 'nivel';
-    btn.style.background = c.bg;
+    btn.className = 'nivel-col';
+    btn.style.backgroundImage = 'url(' + c.fondo + ')';
+    btn.setAttribute('aria-label', c.nombre + ': del 1 al ' + c.tope + ', ' + c.max + ' intentos. Empezar');
     btn.innerHTML =
-      '<span class="nivel-nombre">' + c.nombre + '</span>' +
-      '<span class="nivel-rango">1 a ' + c.tope + '</span>' +
-      '<span>' + c.max + ' intentos</span>';
+      '<img class="nivel-mono" src="' + c.mono + '" alt="' + c.alt + '">' +
+      '<span class="nivel-tarjeta">' +
+        '<span class="nivel-nombre">' + c.nombre + '</span>' +
+        '<span class="nivel-datos">Del 1 al ' + c.tope + ' · ' + c.max + ' intentos</span>' +
+        '<span class="nivel-pie">' +
+          '<span class="nivel-puntos">hasta ' + calcularPuntos(c.max, 1) + ' pts</span>' +
+          '<span class="nivel-empezar">Empezar →</span>' +
+        '</span>' +
+      '</span>';
     btn.addEventListener('click', () => empezar(id));
     cont.appendChild(btn);
   }
@@ -241,11 +305,15 @@ $('nav-jugar').addEventListener('click', irNiveles);
 $('nav-ranking').addEventListener('click', irRanking);
 $('btn-home-jugar').addEventListener('click', irNiveles);
 $('home-ranking').addEventListener('click', irRanking);
+$('niveles-logo').addEventListener('click', irHome);
+$('niveles-volver').addEventListener('click', irHome);
 $('btn-otra').addEventListener('click', irNiveles);
 $('btn-ver-ranking').addEventListener('click', irRanking);
 $('form-intento').addEventListener('submit', probar);
 inputNum.addEventListener('input', () => mostrarError(''));
 
-elegirTemaHome();
+elegirTema();
 crearBotonesNivel();
+crearTermometro();
+crearEfectos();
 render();
