@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adivinum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icono" aria-hidden="true">?</div>
+        <span class="logo-texto">Adivinum</span>
+      </div>
+      <nav class="nav">
+        <button id="nav-jugar" class="nav-btn activo">Jugar</button>
+        <button id="nav-ranking" class="nav-btn">Ranking</button>
+      </nav>
+    </header>
+
+    <main class="main">
+
+      <section class="panel">
+
+        <!-- Pantalla: inicio -->
+        <div id="pantalla-inicio" class="pantalla">
+          <h1 class="titulo">Adivina el número</h1>
+          <p class="texto">El mono piensa un número en secreto. Tú tienes pocos intentos, y él te dice si estás frío o caliente.</p>
+          <h2 class="subtitulo">Elige la dificultad</h2>
+          <div id="niveles" class="niveles"></div>
+        </div>
+
+        <!-- Pantalla: juego -->
+        <div id="pantalla-juego" class="pantalla" hidden>
+          <div class="juego-cabecera">
+            <span id="juego-nivel" class="pastilla"></span>
+            <span id="juego-intento" class="contador"></span>
+          </div>
+          <form id="form-intento" class="form">
+            <label for="num" class="subtitulo">Tu número</label>
+            <div class="form-fila">
+              <input id="num" type="text" inputmode="numeric" autocomplete="off" placeholder="?" class="input-num">
+              <button type="submit" class="btn btn-oscuro btn-probar">Probar</button>
+            </div>
+            <div id="error" role="alert" class="error" hidden></div>
+          </form>
+          <div class="bloque">
+            <span class="negrita">Temperatura</span>
+            <div id="termometro" class="termometro"></div>
+          </div>
+          <div id="bloque-historial" class="bloque" hidden>
+            <span class="negrita">Tus intentos</span>
+            <div id="historial" class="historial"></div>
+          </div>
+        </div>
+
+        <!-- Pantalla: fin de partida -->
+        <div id="pantalla-fin" class="pantalla" hidden>
+          <div id="fin-victoria" hidden>
+            <h1 class="titulo">¡Lo adivinaste!</h1>
+            <p class="texto">Era el <strong class="fin-secreto"></strong>. Lo lograste en <span id="fin-usados"></span> intentos.</p>
+            <div id="fin-puntos" class="puntos"></div>
+          </div>
+          <div id="fin-derrota" hidden>
+            <h1 class="titulo">Se acabaron los intentos</h1>
+            <p class="texto">El número era <strong class="fin-secreto"></strong>. Cada partida es nueva: inténtalo otra vez.</p>
+          </div>
+          <div class="botonera">
+            <button id="btn-otra" class="btn btn-oscuro">Jugar de nuevo</button>
+            <button id="btn-ver-ranking" class="btn btn-claro">Ver ranking</button>
+          </div>
+        </div>
+
+        <!-- Pantalla: ranking -->
+        <div id="pantalla-ranking" class="pantalla" hidden>
+          <h1 class="titulo">Ranking global</h1>
+          <span class="pastilla">Próximamente · versión 2</span>
+          <p class="texto">Aquí aparecerá el top 10 de todos los jugadores.</p>
+          <ol id="ranking" class="ranking"></ol>
+          <p id="mejor" class="negrita" hidden></p>
+        </div>
+
+      </section>
+
+      <!-- Escenario del mono -->
+      <section class="escenario-col">
+        <div id="mensaje" class="globo" aria-live="polite"></div>
+        <div id="escenario" class="escenario" role="img">
+          <div id="mono" class="mono">
+            <img alt="" data-estado="base" src="img/estado_base.webp">
+            <img alt="" data-estado="tibio" src="img/estado_tibio.webp">
+            <img alt="" data-estado="caliente" src="img/estado_caliente.webp">
+            <img alt="" data-estado="frio" src="img/estado_frio.webp">
+            <img alt="" data-estado="congelado" src="img/estado_congelado.webp">
+            <img alt="" data-estado="derrota" src="img/estado_derrota.webp">
+            <img alt="" data-estado="victoria" src="img/estado_victoria.webp">
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/datos.js"></script>
+  <script src="js/juego.js"></script>
+</body>
+</html>
