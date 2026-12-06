@@ -75,10 +75,8 @@
             <div id="termo-etiquetas" class="etiquetas" aria-hidden="true"></div>
           </div>
           <span id="termo-pista" class="pista">Prueba un número y el marcador te dirá qué tan cerca estás.</span>
-        </div>
-        <div id="bloque-historial" class="bloque" hidden>
-          <span class="negrita">Tus intentos</span>
-          <div id="historial" class="historial"></div>
+          <!-- Lo que ya sabes por tus intentos: se actualiza con cada número -->
+          <span id="termo-rango" class="rango" hidden></span>
         </div>
       </div>
 
@@ -97,6 +95,12 @@
           <button id="btn-otra" class="btn-acento">Jugar de nuevo</button>
           <button id="btn-ver-ranking" class="juego-enlace">Ver ranking</button>
         </div>
+      </div>
+
+      <!-- Historial: se ve durante la partida y también al terminar -->
+      <div id="bloque-historial" class="bloque" hidden>
+        <span class="negrita">Tus intentos</span>
+        <div id="historial" class="historial"></div>
       </div>
 
       <!-- Pantalla: ranking -->
@@ -134,7 +138,10 @@
         <div id="confeti" class="capa confeti"></div>
         <div id="luces" class="capa luces"></div>
       </div>
-      <p id="mensaje" class="globo" aria-live="polite"></p>
+      <p id="mensaje" class="globo" aria-live="polite">
+        <span id="globo-texto"></span>
+        <strong id="globo-pista" class="globo-pista" hidden></strong>
+      </p>
     </section>
 
   </div>
