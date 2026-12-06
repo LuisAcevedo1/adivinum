@@ -36,7 +36,7 @@
   <!-- Pantalla: elegir dificultad (ocupa toda la ventana; las columnas se crean en js/juego.js) -->
   <section id="pantalla-niveles" class="niveles-pantalla" hidden>
     <header class="niveles-barra">
-      <button id="niveles-logo" class="niveles-logo" aria-label="Adivinum, ir al inicio">Adivinum</button>
+      <button id="niveles-logo" class="niveles-logo logo-boton" aria-label="Adivinum, ir al inicio">Adivinum</button>
       <h1 class="niveles-titulo">Elige tu reto</h1>
       <button id="niveles-volver" class="niveles-volver">← Volver</button>
     </header>
@@ -49,7 +49,7 @@
 
     <section class="juego-panel">
       <header class="juego-barra">
-        <button id="logo" class="juego-logo" aria-label="Adivinum, ir al inicio">Adivinum</button>
+        <button id="logo" class="juego-logo logo-boton" aria-label="Adivinum, ir al inicio">Adivinum</button>
         <button id="nav-ranking" class="juego-enlace">Ranking</button>
       </header>
 
@@ -143,6 +143,16 @@
         <strong id="globo-pista" class="globo-pista" hidden></strong>
       </p>
     </section>
+
+    <!-- Confirmación al salir de una partida empezada (se abre desde js/juego.js) -->
+    <dialog id="confirmar-salida" class="dialogo" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-texto">
+      <h2 id="dialogo-titulo" class="dialogo-titulo">¿Salir de la partida?</h2>
+      <p id="dialogo-texto" class="dialogo-texto">Si sales ahora, perderás esta partida y tus intentos.</p>
+      <div class="dialogo-botones">
+        <button id="dialogo-quedarse" class="btn-acento">Seguir jugando</button>
+        <button id="dialogo-salir" class="juego-enlace">Sí, salir</button>
+      </div>
+    </dialog>
 
   </div>
 
